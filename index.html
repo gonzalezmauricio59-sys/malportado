@@ -198,7 +198,7 @@
 /* =====================================================================
    ✏️  CONFIGURACIÓN — EDITA SOLO ESTA PARTE
    ===================================================================== */
-const VERSION = '17-dic · 12';  // súbelo en cada cambio para saber qué versión se está viendo
+const VERSION = '17-dic · 13';  // súbelo en cada cambio para saber qué versión se está viendo
 const CONFIG = {
   negocio: 'Mal Portado',
   eslogan: 'Cócteles con identidad',
@@ -338,7 +338,7 @@ const EVENTOS = {
       <g transform="translate(148 44)"><circle r="18" fill="#b5d334" stroke="#7f9a1c" stroke-width="3"/><path d="M0-15v30M-15 0h30M-10.6-10.6l21.2 21.2M10.6-10.6l-21.2 21.2" stroke="#7f9a1c" stroke-width="1.6"/></g></svg></div>
   <div class="sv-grid">
     <div class="box tip sv3"><span class="n">1</span><h3>Agita bien</h3><p>Antes de abrir, agita la botella con energía unos segundos. Así se mezclan bien todos los ingredientes y el cóctel queda parejo y con su espuma.</p></div>
-    <div class="box tip sv3"><span class="n">2</span><h3>Sirve en tu copa</h3><p>Usa copa flauta, copa de cóctel o la que prefieras. Si lo quieres más refrescante, agrega hielo a gusto.</p></div>
+    <div class="box tip sv3"><span class="n">2</span><h3>Sirve en tu copa</h3><p>Sirve en copa flauta o en la copa de tu preferencia. El hielo depende del trago: revisa los toques especiales más abajo.</p></div>
     <div class="box tip sv3"><span class="n">3</span><h3>Disfrútalo bien frío</h3><p>Sirve recién sacado del refrigerador. Frío se siente más fresco y equilibrado: ese es el punto Mal Portado.</p></div>
   </div>
   <div class="box" style="margin:14px 0"><h3>Toques especiales</h3><ul class="sv-x" id="svList"></ul></div>
@@ -618,6 +618,7 @@ window.addEventListener('hashchange', () => setTab(tabFromHash()));
 
 // Solo lo que cambia respecto de los 3 pasos generales
 const TOQUES = [
+  ['Sours (Tradicional, Premium, Mango, Bravo y Menta Jengibre)', 'sin hielo, solo bien fríos.'],
   ['Tequila Margarita', 'escarcha el borde de la copa con sal y agrega hielo a gusto.'],
   ['Piña Colada y Mango Colada', 'agrega hielo al vaso antes de servir.'],
   ['Daiquiri', 'un cubo de hielo en la copa.'],
