@@ -198,7 +198,7 @@
 /* =====================================================================
    ✏️  CONFIGURACIÓN — EDITA SOLO ESTA PARTE
    ===================================================================== */
-const VERSION = '17-dic · 10';  // súbelo en cada cambio para saber qué versión se está viendo
+const VERSION = '17-dic · 11';  // súbelo en cada cambio para saber qué versión se está viendo
 const CONFIG = {
   negocio: 'Mal Portado',
   eslogan: 'Cócteles con identidad',
@@ -222,11 +222,16 @@ const CONFIG = {
 const L1 = '1 litro · botella de vidrio';
 // "servir": instrucciones que aparecen en la pestaña "Cómo servir"
 const PRODUCTOS = [
-  { id:'pisco', nombre:"Pisco Sour Premium", corto:"PISCO SOUR", categoria:'Sours', etiqueta:"Más vendido", color:'#efe7b0',
-    desc:"El clásico de la casa: pisco, limón y el punto justo de dulzor.",
+  { id:'pisco', nombre:"Pisco Sour Tradicional", corto:"TRADICIONAL", categoria:'Sours', etiqueta:"Clásico", color:'#efe7b0',
+    desc:"El de siempre: pisco, limón y el punto justo de dulzor.",
     ingredientes:["Pisco", "Limón", "Goma"],
     servir:["Agitar bien antes de servir.", "Servir en copa flauta o copa de tu preferencia.", "Disfrutar bien frío."],
-    ref:'Rinde unas 6 copas', formatos:[[L1,8000]] },
+    ref:'Rinde unas 6 copas', formatos:[[L1,7500]] },
+  { id:'premium', nombre:"Pisco Sour Premium", corto:"PREMIUM", categoria:'Sours', etiqueta:"Limón de Pica", color:'#e6e89a',
+    desc:"Hecho con limón de Pica: más aromático, intenso y con ese sabor del norte que lo hace especial.",
+    ingredientes:["Pisco", "Limón de Pica", "Goma"],
+    servir:["Agitar bien antes de servir.", "Servir en copa flauta o copa de tu preferencia.", "Disfrutar bien frío."],
+    ref:'Rinde unas 6 copas', formatos:[[L1,9000]] },
   { id:'mango', nombre:"Mango Sour", corto:"MANGO SOUR", categoria:'Sours', color:'#f5a43a',
     desc:"Pisco sour con mango: dulce, tropical y muy fácil de tomar.",
     ingredientes:["Pisco", "Limón", "Mango"],
@@ -280,7 +285,7 @@ const EVENTOS = {
   paquetes: [
     { id:'sour', nombre:'Barra Mal Portado',
       desc:'Nuestros cócteles de la casa, servidos por bartenders.',
-      tragos:['Pisco sour premium','Mango sour','Bravo sour','Sour menta jengibre','Tequila margarita','Cosmopolitan','Piña colada','Mango colada','Daiquiri'] },
+      tragos:['Pisco sour tradicional','Pisco sour premium (limón de Pica)','Mango sour','Bravo sour','Sour menta jengibre','Tequila margarita','Cosmopolitan','Piña colada','Mango colada','Daiquiri'] },
     { id:'clasico', nombre:'Bar Clásico',
       desc:'Los infaltables de cualquier fiesta.',
       tragos:['Pisco sour','Piscola','Ron cola','Mojito','Aperol Spritz'] },
