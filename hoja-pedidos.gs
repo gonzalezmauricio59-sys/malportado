@@ -15,13 +15,14 @@
  */
 const HOJA = 'Pedidos';
 const AVISAR = false;  // true = te llega un correo por cada pedido nuevo
-const COLUMNAS = ['Fecha', 'N° orden', 'Tipo', 'Detalle', 'Total', 'Estado', 'Cliente', 'Entrega', 'Pago', 'Notas'];
+const COLUMNAS = ['Fecha', 'N° orden', 'Tipo', 'Detalle', 'Total', 'Estado', 'Cliente', 'Entrega', 'Pago', 'Notas',
+  'Correo', 'Dirección', 'Día de entrega / evento'];
 
 function hoja_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   // Usa la pestaña "Pedidos" o, si no existe, la primera pestaña de la hoja.
   const sh = ss.getSheetByName(HOJA) || ss.getSheets()[0];
-  if (sh.getRange(1, 1).getValue() !== 'Fecha' || !sh.getRange('F2').getDataValidation()) {
+  if (sh.getRange(1, 1).getValue() !== 'Fecha' || sh.getRange(1, COLUMNAS.length).getValue() !== COLUMNAS[COLUMNAS.length - 1]) {
     if (sh.getRange(1, 1).getValue() !== 'Fecha') sh.insertRowBefore(1);
     sh.getRange(1, 1, 1, COLUMNAS.length).setValues([COLUMNAS]);
     sh.getRange(1, 1, 1, COLUMNAS.length).setFontWeight('bold').setBackground('#1f3d2e').setFontColor('#ffffff');
@@ -40,11 +41,12 @@ function doPost(e) {
     const limpio = v => String(v == null ? '' : v).slice(0, 500).replace(/^[=+\-@]/, "'$&");
     hoja_().appendRow([new Date(), limpio(d.orden), limpio(d.tipo), limpio(d.detalle),
       d.total === '' || d.total == null ? '' : Number(d.total) || '', 'Nuevo',
-      limpio(d.cliente), limpio(d.entrega), limpio(d.pago), limpio(d.notas)]);
+      limpio(d.cliente), limpio(d.entrega), limpio(d.pago), limpio(d.notas),
+      limpio(d.correo), limpio(d.direccion), limpio(d.fecha)]);
     // Copia del pedido a tu correo (el dueño de la hoja). Pon AVISAR = false para desactivarlo.
     if (AVISAR) {
       MailApp.sendEmail(Session.getEffectiveUser().getEmail(), `🍸 Nuevo ${d.tipo || 'pedido'} ${d.orden || ''}`,
-        `N° orden: ${d.orden}\nTipo: ${d.tipo}\nCliente: ${d.cliente || '-'}\nEntrega: ${d.entrega || '-'}\nPago: ${d.pago || '-'}\nDetalle: ${d.detalle}\nTotal: ${d.total || '-'}\n\nVer hoja: ${SpreadsheetApp.getActiveSpreadsheet().getUrl()}`);
+        `N° orden: ${d.orden}\nTipo: ${d.tipo}\nCliente: ${d.cliente || '-'}\nEntrega: ${d.entrega || '-'}\nPago: ${d.pago || '-'}\nCorreo: ${d.correo || '-'}\nDía: ${d.fecha || '-'}\nDetalle: ${d.detalle}\nTotal: ${d.total || '-'}\n\nVer hoja: ${SpreadsheetApp.getActiveSpreadsheet().getUrl()}`);
     }
     return ContentService.createTextOutput('ok');
   } finally {
