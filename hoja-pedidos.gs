@@ -15,9 +15,6 @@
  */
 const HOJA = 'Pedidos';
 const AVISAR = true;   // envía un correo por cada pedido nuevo
-// Otros correos que también reciben el aviso, separados por coma. Ej: 'socio@gmail.com, otro@gmail.com'
-// Escríbelos solo aquí en Apps Script (no en GitHub, que es público).
-const CORREOS_EXTRA = '';
 const COLUMNAS = ['Fecha', 'N° orden', 'Tipo', 'Detalle', 'Total', 'Estado', 'Cliente', 'Entrega', 'Pago', 'Notas'];
 
 function hoja_() {
@@ -46,7 +43,7 @@ function doPost(e) {
       limpio(d.cliente), limpio(d.entrega), limpio(d.pago), limpio(d.notas)]);
     // Copia del pedido a tu correo (el dueño de la hoja). Pon AVISAR = false para desactivarlo.
     if (AVISAR) {
-      MailApp.sendEmail([Session.getEffectiveUser().getEmail(), CORREOS_EXTRA].filter(String).join(','), `🍸 Nuevo ${d.tipo || 'pedido'} ${d.orden || ''}`,
+      MailApp.sendEmail(Session.getEffectiveUser().getEmail(), `🍸 Nuevo ${d.tipo || 'pedido'} ${d.orden || ''}`,
         `N° orden: ${d.orden}\nTipo: ${d.tipo}\nCliente: ${d.cliente || '-'}\nEntrega: ${d.entrega || '-'}\nPago: ${d.pago || '-'}\nDetalle: ${d.detalle}\nTotal: ${d.total || '-'}\n\nVer hoja: ${SpreadsheetApp.getActiveSpreadsheet().getUrl()}`);
     }
     return ContentService.createTextOutput('ok');
