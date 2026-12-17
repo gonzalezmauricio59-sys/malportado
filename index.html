@@ -195,7 +195,7 @@
 /* =====================================================================
    ✏️  CONFIGURACIÓN — EDITA SOLO ESTA PARTE
    ===================================================================== */
-const VERSION = '17-dic · 8';  // súbelo en cada cambio para saber qué versión se está viendo
+const VERSION = '17-dic · 9';  // súbelo en cada cambio para saber qué versión se está viendo
 const CONFIG = {
   negocio: 'Mal Portado',
   eslogan: 'Cócteles con identidad',
@@ -517,10 +517,10 @@ const cli = Object.assign({nombre:'', entrega:'', comuna:'', pago:''}, store.get
 const guardarCli = () => store.set('pisco-cliente', cli);
 const entregaTxt = () => cli.entrega==='Despacho' ? `Despacho · ${cli.comuna.trim()}` : cli.entrega;
 function mensaje(total, orden){
-  const L = ['¡Hola! 👋 Quiero hacer este pedido:', `🧾 *Pedido N° ${orden}*`, ''];
+  const L = ['¡Hola! 👋 Quiero hacer este pedido:', `🧾 Pedido N° ${orden}`, ''];
   for (const l of cart){ const p = PRODUCTOS.find(x=>x.id===l.id), [fn, pr] = p.formatos[l.f];
     L.push(`• ${l.q} x ${p.nombre} (${fn}) — ${money(pr*l.q)}`); }
-  L.push('', `*Total: ${money(total)}*`, ...(cli.entrega==='Despacho' ? ['Despacho: costo adicional según comuna (por confirmar)'] : []), '',
+  L.push('', `💰 Total: ${money(total)}`, ...(cli.entrega==='Despacho' ? ['Despacho: costo adicional según comuna (por confirmar)'] : []), '',
     `👤 Nombre: ${cli.nombre.trim()}`,
     `🛵 Entrega: ${entregaTxt()}`,
     `💳 Pago: ${cli.pago}`, '',
@@ -552,7 +552,7 @@ function renderEventos(){
 }
 function mensajeEvento(pkId, orden){
   const pk = EVENTOS.paquetes.find(p=>p.id===pkId);
-  return ['¡Hola! 🎉 Quiero cotizar la barra para un evento.', `🧾 *Cotización N° ${orden}*`, ...(pk ? ['', `🍸 Barra: ${pk.nombre}`] : []), '',
+  return ['¡Hola! 🎉 Quiero cotizar la barra para un evento.', `🧾 Cotización N° ${orden}`, ...(pk ? ['', `🍸 Barra: ${pk.nombre}`] : []), '',
     '📅 Fecha: ', '👥 Invitados: ', '📍 Comuna / lugar: ', '🎈 Tipo de evento: '].join('\n');
 }
 // N° de orden: prefijo-AAMMDD-XXX (ej: MP-261216-K7Q). Lo genera el navegador al enviar.
