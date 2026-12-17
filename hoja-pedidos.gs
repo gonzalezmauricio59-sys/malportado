@@ -14,7 +14,7 @@
  * Cliente, Entrega y Pago llegan desde el carrito. Estado y Notas los actualizan ustedes.
  */
 const HOJA = 'Pedidos';
-const AVISAR = true;   // envía un correo por cada pedido nuevo
+const AVISAR = false;  // true = te llega un correo por cada pedido nuevo
 const COLUMNAS = ['Fecha', 'N° orden', 'Tipo', 'Detalle', 'Total', 'Estado', 'Cliente', 'Entrega', 'Pago', 'Notas'];
 
 function hoja_() {

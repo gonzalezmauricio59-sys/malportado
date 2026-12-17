@@ -63,6 +63,9 @@
   .cli input{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px;color:inherit;font-weight:400}
   .cli .chips button{padding:8px 14px;min-height:40px;font-size:14px}
   .fee{margin:2px 0 0;font-size:13.5px;line-height:1.5;padding:10px 12px;border-left:3px solid var(--lime);background:color-mix(in srgb,var(--lime) 14%,transparent);border-radius:0 10px 10px 0}
+  .thanks{padding-top:26px}.thanks p{margin:8px 0;line-height:1.55;color:var(--dim)}.thanks .mono{font:700 14px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);letter-spacing:.5px}
+  .thanks .sign{margin-top:18px;font-size:11px;letter-spacing:2px;text-transform:uppercase;opacity:.7}
+  .ghost.solid{text-decoration:none;border:1.5px solid var(--line);color:var(--ink)}
   .hint{display:flex;gap:10px;align-items:center;justify-content:center;margin:12px 0 0;font-size:13.5px;color:var(--ink);opacity:.85}
   .hint svg{width:16px;height:16px;flex:none;color:var(--wa)}
   .okmsg{text-align:center;padding:4px 4px 18px}
@@ -195,7 +198,7 @@
 /* =====================================================================
    ✏️  CONFIGURACIÓN — EDITA SOLO ESTA PARTE
    ===================================================================== */
-const VERSION = '17-dic · 9';  // súbelo en cada cambio para saber qué versión se está viendo
+const VERSION = '17-dic · 10';  // súbelo en cada cambio para saber qué versión se está viendo
 const CONFIG = {
   negocio: 'Mal Portado',
   eslogan: 'Cócteles con identidad',
@@ -494,7 +497,7 @@ function drawCart(ov){
     if (falta){ sh.querySelector('#cErr').textContent = falta; return; }
     // api.whatsapp.com (en vez de wa.me) evita que los emojis se rompan en WhatsApp Web
     const orden = nuevaOrden('MP');
-    registrar({orden, tipo:'Pedido', cliente: cli.nombre.trim(), entrega: entregaTxt(), pago: cli.pago, detalle: cart.map(l => { const p = PRODUCTOS.find(x=>x.id===l.id); return `${l.q} x ${p.nombre} (${p.formatos[l.f][0]})`; }).join(' + '), total});
+    registrar({orden, tipo:'Pedido', cliente: cli.nombre.trim(), entrega: entregaTxt(), pago: cli.pago, detalle: cart.map(l => { const p = PRODUCTOS.find(x=>x.id===l.id), fn = p.formatos[l.f][0]; return `${l.q} x ${p.nombre}${fn===L1 ? '' : ` (${fn})`}`; }).join(' + ') + ` · ${botellas()} bot.`, total});
     const texto = mensaje(total, orden);
     abrirWA(texto);
     // Pantalla de confirmación: recordar que falta tocar "Enviar" en WhatsApp
@@ -509,17 +512,31 @@ function drawCart(ov){
       <button class="ghost" data-done>Ya lo envié</button>`;
     sh.querySelector('[data-close]').onclick = () => ov.remove();
     sh.querySelector('[data-again]').onclick = () => abrirWA(texto);
-    sh.querySelector('[data-done]').onclick = () => { cart = []; renderBar(); renderGrid(); ov.remove(); };
+    sh.querySelector('[data-done]').onclick = () => {
+      cart = []; renderBar(); renderGrid();
+      const nombre = cli.nombre.trim().split(/\s+/)[0];
+      sh.innerHTML = `<div class="okmsg thanks">
+          <div class="seal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z" fill="currentColor"/></svg></div>
+          <h2>¡Gracias${nombre ? ', ' + esc(nombre) : ''}!</h2>
+          <p>Recibimos tu pedido <b class="mono">${esc(orden)}</b>.<br>Te respondemos pronto por WhatsApp.</p>
+          <p class="sign">Mal Portado · Cócteles con identidad</p>
+        </div>
+        <button class="ghost solid" data-close>Seguir viendo el catálogo</button>`;
+      sh.querySelector('[data-close]').onclick = () => ov.remove();
+    };
   };
 }
 
 const cli = Object.assign({nombre:'', entrega:'', comuna:'', pago:''}, store.get('pisco-cliente', {}));
 const guardarCli = () => store.set('pisco-cliente', cli);
 const entregaTxt = () => cli.entrega==='Despacho' ? `Despacho · ${cli.comuna.trim()}` : cli.entrega;
+// Botellas de 1 litro del pedido (los packs cuentan sus botellas)
+const botellas = () => cart.reduce((n,l) => n + l.q * (PRODUCTOS.find(x=>x.id===l.id).botellas || 1), 0);
 function mensaje(total, orden){
   const L = ['¡Hola! 👋 Quiero hacer este pedido:', `🧾 Pedido N° ${orden}`, ''];
   for (const l of cart){ const p = PRODUCTOS.find(x=>x.id===l.id), [fn, pr] = p.formatos[l.f];
-    L.push(`• ${l.q} x ${p.nombre} (${fn}) — ${money(pr*l.q)}`); }
+    L.push(`• ${l.q} x ${p.nombre}${fn===L1 ? '' : ` (${fn})`} — ${money(pr*l.q)}`); }
+  L.push(`🍾 ${botellas()} ${botellas()===1?'botella':'botellas'} de vidrio de 1 litro`);
   L.push('', `💰 Total: ${money(total)}`, ...(cli.entrega==='Despacho' ? ['Despacho: costo adicional según comuna (por confirmar)'] : []), '',
     `👤 Nombre: ${cli.nombre.trim()}`,
     `🛵 Entrega: ${entregaTxt()}`,
