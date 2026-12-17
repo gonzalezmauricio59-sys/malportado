@@ -62,6 +62,9 @@
   .cli label,.cli .lb{font-weight:700;font-size:14px;display:grid;gap:6px}
   .cli input{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px;color:inherit;font-weight:400}
   .cli .chips button{padding:8px 14px;min-height:40px;font-size:14px}
+  .okmsg{text-align:center;padding:8px 4px 14px}.okmsg .big{font-size:44px}.okmsg p{margin:8px 0;line-height:1.5}
+  .okmsg .hl{background:color-mix(in srgb,var(--lime) 30%,var(--card));border-radius:12px;padding:12px;font-size:16px}
+  .ghost{display:block;width:100%;margin-top:10px;border:1.5px solid var(--line);background:transparent;border-radius:14px;padding:14px;font-weight:700;font-size:15px;color:inherit}
   .note{color:var(--dim);font-size:13px;line-height:1.5;text-align:center;margin:12px 0 0}
   .soldout{opacity:.55}
   .how{border:none;background:none;padding:0;text-align:left;color:var(--dim);font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
@@ -177,7 +180,7 @@
 /* =====================================================================
    ✏️  CONFIGURACIÓN — EDITA SOLO ESTA PARTE
    ===================================================================== */
-const VERSION = '17-dic · 5';  // súbelo en cada cambio para saber qué versión se está viendo
+const VERSION = '17-dic · 6';  // súbelo en cada cambio para saber qué versión se está viendo
 const CONFIG = {
   negocio: 'Mal Portado',
   eslogan: 'Cócteles con identidad',
@@ -475,7 +478,19 @@ function drawCart(ov){
     // api.whatsapp.com (en vez de wa.me) evita que los emojis se rompan en WhatsApp Web
     const orden = nuevaOrden('MP');
     registrar({orden, tipo:'Pedido', cliente: cli.nombre.trim(), entrega: entregaTxt(), pago: cli.pago, detalle: cart.map(l => { const p = PRODUCTOS.find(x=>x.id===l.id); return `${l.q} x ${p.nombre} (${p.formatos[l.f][0]})`; }).join(' + '), total});
-    abrirWA(mensaje(total, orden));
+    const texto = mensaje(total, orden);
+    abrirWA(texto);
+    // Pantalla de confirmación: recordar que falta tocar "Enviar" en WhatsApp
+    sh.innerHTML = `<div class="head"><h2>¡Último paso!</h2><button class="x" data-close aria-label="Cerrar">✕</button></div>
+      <div class="okmsg"><div class="big">📲</div>
+        <p>Se abrió WhatsApp con tu pedido<br><b style="white-space:nowrap">N° ${esc(orden)}</b> ya escrito.</p>
+        <p class="hl">Toca <b>Enviar ➤</b> en WhatsApp para que tu pedido nos llegue.</p>
+        <p class="note" style="margin-top:6px">Te confirmamos por ese mismo chat.</p></div>
+      <button class="send" data-again>${WA_BTN}Abrir WhatsApp de nuevo</button>
+      <button class="ghost" data-done>Listo, ya lo envié</button>`;
+    sh.querySelector('[data-close]').onclick = () => ov.remove();
+    sh.querySelector('[data-again]').onclick = () => abrirWA(texto);
+    sh.querySelector('[data-done]').onclick = () => { cart = []; renderBar(); renderGrid(); ov.remove(); };
   };
 }
 
