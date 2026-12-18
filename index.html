@@ -66,6 +66,7 @@
   .thanks{padding-top:26px}.thanks p{margin:8px 0;line-height:1.55;color:var(--dim)}.thanks .mono{font:700 14px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);letter-spacing:.5px}
   .thanks .sign{margin-top:18px;font-size:11px;letter-spacing:2px;text-transform:uppercase;opacity:.7}
   .ghost.solid{text-decoration:none;border:1.5px solid var(--line);color:var(--ink)}
+  .fine-note{margin:-2px 0 2px;font-size:13px;color:var(--dim);line-height:1.45}
   .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .hint{display:flex;gap:10px;align-items:center;justify-content:center;margin:12px 0 0;font-size:13.5px;color:var(--ink);opacity:.85}
   .hint svg{width:16px;height:16px;flex:none;color:var(--wa)}
@@ -199,7 +200,7 @@
 /* =====================================================================
    ✏️  CONFIGURACIÓN — EDITA SOLO ESTA PARTE
    ===================================================================== */
-const VERSION = '18-dic · 1';  // súbelo en cada cambio para saber qué versión se está viendo
+const VERSION = '18-dic · 2';  // súbelo en cada cambio para saber qué versión se está viendo
 const CONFIG = {
   negocio: 'Mal Portado',
   eslogan: 'Cócteles con identidad',
@@ -260,14 +261,14 @@ const PRODUCTOS = [
     ref:'Rinde unas 6 copas', formatos:[[L1,8000]] },
   { id:'pina', nombre:"Piña Colada", corto:"PIÑA COLADA", categoria:'Cócteles', color:'#f4ead0',
     desc:"Ron, piña y coco: cremosa y tropical.",
-    ingredientes:["Ron", "Piña", "Coco"],
+    ingredientes:["Ron (opcional)", "Piña", "Coco"],
     servir:["Agitar bien antes de servir.", "Agregar hielo al vaso.", "Servir y disfrutar bien frío."],
-    ref:'Rinde unas 6 copas', formatos:[[L1,8000]] },
+    ref:'Rinde unas 6 copas', formatos:[['Con alcohol',8000],['Sin alcohol',8000]] },
   { id:'mangocolada', nombre:"Mango Colada", corto:"MANGO COLADA", categoria:'Cócteles', etiqueta:"Nuevo", color:'#f7c85a',
     desc:"La colada tropical con mango: cremosa, dulce y frutal.",
-    ingredientes:["Ron", "Mango", "Coco"],
+    ingredientes:["Ron (opcional)", "Mango", "Coco"],
     servir:["Agitar bien antes de servir.", "Agregar hielo al vaso.", "Servir y disfrutar bien frío."],
-    ref:'Rinde unas 6 copas', formatos:[[L1,8000]] },
+    ref:'Rinde unas 6 copas', formatos:[['Con alcohol',8000],['Sin alcohol',8000]] },
   { id:'daiquiri', nombre:"Daiquiri", corto:"DAIQUIRI", categoria:'Cócteles', color:'#e3ec9c',
     desc:"Ron blanco y limón, fresco y ácido.",
     ingredientes:["Ron blanco", "Limón", "Goma"],
@@ -486,6 +487,7 @@ function drawCart(ov){
       <p class="fee"><b>El despacho tiene un costo adicional</b> según tu comuna. Te confirmamos el valor por WhatsApp antes de cerrar el pedido.</p>`:''}
       <label>¿Para qué día?<input id="cFecha" type="date" min="${hoyISO()}" value="${esc(cli.fecha)}"></label>
       <div class="chips">${FRANJAS.map(x=>`<button data-franja="${x}" class="${cli.franja===x?'on':''}">${x}</button>`).join('')}</div>
+      <p class="fine-note">${cli.franja==='Horario específico' ? 'Perfecto: acordamos la hora exacta por WhatsApp.' : 'Entregamos durante el día que elijas. ¿Necesitas una hora puntual? Elige “Horario específico”.'}</p>
       <span class="lb">Forma de pago</span>
       <div class="chips">${CONFIG.pagos.map(x=>`<button data-pago="${esc(x)}" class="${cli.pago===x?'on':''}">${esc(x)}</button>`).join('')}</div>
       <p class="err" id="cErr"></p>
@@ -509,7 +511,7 @@ function drawCart(ov){
     const falta = !cli.nombre.trim() ? 'Escribe tu nombre.' : !correoOk(cli.correo) ? 'Escribe un correo válido.'
       : !cli.entrega ? 'Elige despacho o retiro.' : (despacho && !cli.comuna.trim()) ? 'Escribe tu comuna.'
       : (despacho && !cli.direccion.trim()) ? 'Escribe tu dirección.' : !cli.fecha ? 'Elige el día.'
-      : !cli.franja ? 'Elige mañana, tarde o noche.' : !cli.pago ? 'Elige la forma de pago.' : '';
+      : !cli.franja ? 'Elige el horario.' : !cli.pago ? 'Elige la forma de pago.' : '';
     if (falta){ sh.querySelector('#cErr').textContent = falta; return; }
     // api.whatsapp.com (en vez de wa.me) evita que los emojis se rompan en WhatsApp Web
     const orden = nuevaOrden('MP');
@@ -549,13 +551,14 @@ function confirmar(ov, orden, texto, tipo, alTerminar){
   };
 }
 
-const FRANJAS = ['Mañana', 'Tarde', 'Noche'];
+const FRANJAS = ['Durante el día', 'Horario específico'];
 const cli = Object.assign({nombre:'', correo:'', entrega:'', comuna:'', direccion:'', fecha:'', franja:'', pago:''}, store.get('pisco-cliente', {}));
 const correoOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((v||'').trim());
 const hoyISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
 const fechaTxt = iso => { if (!iso) return ''; const d = new Date(iso + 'T12:00'), otroAno = d.getFullYear() !== new Date().getFullYear();
   return d.toLocaleDateString('es-CL', {weekday:'long', day:'numeric', month:'long', ...(otroAno ? {year:'numeric'} : {})}).replace(',', ''); };
-const cuandoTxt = () => `${fechaTxt(cli.fecha)} · ${cli.franja}`;
+if (!FRANJAS.includes(cli.franja)) cli.franja = '';
+const cuandoTxt = () => `${fechaTxt(cli.fecha)} · ${cli.franja==='Horario específico' ? 'horario específico (coordinar por WhatsApp)' : 'durante el día'}`;
 const guardarCli = () => store.set('pisco-cliente', cli);
 const entregaTxt = () => cli.entrega==='Despacho' ? `Despacho · ${cli.comuna.trim()}` : cli.entrega;
 // Botellas de 1 litro del pedido (los packs cuentan sus botellas)
